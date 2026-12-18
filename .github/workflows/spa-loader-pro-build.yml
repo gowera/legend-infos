@@ -47,7 +47,7 @@ jobs:
       - name: Install dependencies
         shell: bash
         env:
-          SPA_LOADER_WORKFLOW_VERSION: "5"
+          SPA_LOADER_WORKFLOW_VERSION: "6"
           CI: "true"
           HUSKY: "0"
         run: |
@@ -93,6 +93,16 @@ jobs:
           done < <(find . -type d \( -name .git -o -name node_modules \) -prune -o -type f -name index.html -print)
           echo "::error::No build output with index.html found"
           exit 1
+      - name: Include L5E public assets
+        shell: bash
+        run: |
+          build_root="$(realpath "$BUILD_DIR")"
+          while IFS= read -r source_dir; do
+            source_root="$(realpath "$source_dir")"
+            case "$source_root/" in "$build_root/"*) continue ;; esac
+            mkdir -p "$BUILD_DIR/__l5e/assets-v1"
+            cp -an "$source_dir/." "$BUILD_DIR/__l5e/assets-v1/"
+          done < <(find . -type d \( -name .git -o -name node_modules \) -prune -o -type d -name assets-v1 -print)
       - uses: actions/upload-artifact@v4
         with:
           name: spa-loader-pro-build-${{ github.run_id }}
